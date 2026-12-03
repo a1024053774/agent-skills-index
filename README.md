@@ -13,7 +13,7 @@ The catalog contains **13 Skills from 10 source repositories**. Last reviewed: *
 The source revisions below matched each repository's remote `main` on that date, except
 `asd-ste100`, added on 2026-10-31: its revision matched its remote `master` that day; and
 `reality-evidence-engineering`, updated on 2026-11-04, and
-`design-integrity-guardrails`, updated on 2026-11-25, and
+`design-integrity-guardrails`, updated on 2026-12-03, and
 `document-writing-skill`, updated on 2026-11-08: their revisions matched their remote `main` on
 those days; and `paper-annotation-skill`, added on 2026-11-11: its revision matched its remote
 `main` that day; and `modern-web-guidance`, added on 2026-11-13, and `frontend-production-skill`, updated on
@@ -55,9 +55,9 @@ flowchart TB
     rv -. "frozen globs" .-> stop
     rv -.-> dir
     rv -.-> bar
-    impl -- "completion checkpoint" --> dir
+    impl -- "closing a build ticket that adds<br/>exception handling, fallbacks,<br/>compat paths or parallel APIs" --> dir
     dir -- "acceptance surface changed" --> bar
-    impl -- "before a long or costly run,<br/>or a release" --> bar
+    impl -- "before a long run or a release,<br/>changed acceptance surface,<br/>or tests edited or skipped" --> bar
     dir -- "findings: reproduce, then fix" --> impl
     bar -- "findings: reproduce, then fix" --> impl
     dir --> ci
@@ -74,11 +74,14 @@ flowchart TB
     end
 ```
 
-Reviews run in a fresh context, on a model other than the implementer's (GPT first), and get the task's goal, non-goals, and acceptance condition, not
+Reviews run in a fresh, read-only context, on a model other than the implementer's when one is reachable;
+no particular tool or model is required, Codex included. They get the task's goal, non-goals, and acceptance condition, not
 the implementer's rationale; a reviewer that inherits the rationale tends to confirm it. Review
 depth is set by the change, not the author: docs and copy need none, ordinary code follows the
 routing below, and sensitive paths or acceptance surfaces in `REVIEW.md` get both reviews and the
-owner's approval.
+owner's approval. When each review runs is set by the Skill routing table in the user's global
+instructions, not by the Skill descriptions; the rows are listed in
+[design-integrity-guardrails](https://github.com/a1024053774/design-integrity-guardrails#触发路由).
 
 ## Choose a Skill
 
@@ -88,8 +91,8 @@ owner's approval.
 | The user explicitly asks for grilling | `grilling` | Compare choices, track assumptions behind accepted recommendations, and stop at a human-confirmed handoff |
 | A long-running project needs durable decisions and current docs | `project-map` | Use an existing map or create one when asked; plan the next two or three vertical build tickets and work one per session |
 | A bug fix or behavior change needs credible regression evidence | `evidence-first-testing` | Preserve the failure and show the same signal rejects bad behavior and accepts the repair; reproduce review findings before fixing them; search ordering contracts in a small scope |
-| A change adds structural risk | `design-integrity-review` | Review once in a fresh context against the goal, non-goals, and acceptance condition; each failure names an input that reaches it; route acceptance-surface changes to behavioral review |
-| A long or costly run or a release relies on tests, evals, or generated artifacts, or an acceptance surface changed | `behavioral-acceptance-review` | Require an independent oracle, evidence from the boundary being claimed, and an executed counterexample for each failure |
+| Closing a build ticket whose change adds exception handling, fallbacks, compatibility paths, or parallel APIs | `design-integrity-review` | Review once in a fresh context against the goal, non-goals, and acceptance condition; each failure names an input that reaches it; route acceptance-surface changes to behavioral review; check each fix by rerunning its reproduction, with at most one re-review at the very end |
+| A long or costly run or a release relies on tests, evals, or generated artifacts; an acceptance surface changed; an Agent product is accepted or released; or a change that edited or skipped existing tests is about to be reported done | `behavioral-acceptance-review` | Require an independent oracle, evidence from the boundary being claimed, and an executed counterexample for each failure |
 | The user asks for a repository's `REVIEW.md` | `review-md` | Run only when asked; list candidates from the code, ask the owner only what the code cannot answer, save after approval |
 | The reader needs to understand how an existing codebase runs | `architecture-flow-map` | Trace current behavior into `map.json` and an interactive HTML map; do not draw a proposed design as fact |
 | A document or paper needs drafting, polishing, or translation | `document-writing` | Preserve meaning, qualifications, and encoding across languages; lead papers with the strongest supported result |
@@ -100,10 +103,10 @@ owner's approval.
 
 Use the relevant Skills, not a mandatory thirteen-step pipeline. `grilling` settles human decisions;
 `reality-first-engineering` settles uncertain facts; `project-map` holds persistent project state.
-`evidence-first-testing` supplies regression evidence during implementation. At a completion
-checkpoint, `design-integrity-review` reviews a frozen candidate in a fresh context. Before a long
-or costly run or a release, `behavioral-acceptance-review` audits the evidence that run relies on,
-also on a frozen candidate in a fresh context. `review-md` writes down what they judge against. A handoff is not
+`evidence-first-testing` supplies regression evidence during implementation. When the routing calls
+for them, `design-integrity-review` and `behavioral-acceptance-review` each review a frozen candidate
+in a fresh context: the first for structural shortcuts, the second for whether the evidence behind a
+run, a release, or a done report holds. `review-md` writes down what they judge against. A handoff is not
 authorization to build.
 
 ## Catalog
@@ -231,7 +234,7 @@ fields does not pin installation or certify a Skill's runtime behavior.
 | Source repository | Reviewed commit | Skills |
 | --- | --- | --- |
 | [reality-evidence-engineering](https://github.com/a1024053774/reality-evidence-engineering) | [`d52db57`](https://github.com/a1024053774/reality-evidence-engineering/tree/d52db5737fa242db8a56ebcc71851d3462157f64) | `reality-first-engineering`, `evidence-first-testing` |
-| [design-integrity-guardrails](https://github.com/a1024053774/design-integrity-guardrails) | [`8d8a1e3`](https://github.com/a1024053774/design-integrity-guardrails/tree/8d8a1e3b1c1ac57247a4993745b8492bd8ba44b1) | `design-integrity-review`, `behavioral-acceptance-review`, `review-md` |
+| [design-integrity-guardrails](https://github.com/a1024053774/design-integrity-guardrails) | [`2108dcd`](https://github.com/a1024053774/design-integrity-guardrails/tree/2108dcd225d5d32e16602bebddae3df2d0baa02a) | `design-integrity-review`, `behavioral-acceptance-review`, `review-md` |
 | [grilling-skill](https://github.com/a1024053774/grilling-skill) | [`f1e01bb`](https://github.com/a1024053774/grilling-skill/tree/f1e01bb6b94deb15769eee552125535c2c80ef42) | `grilling` |
 | [project-map-skill](https://github.com/a1024053774/project-map-skill) | [`c16779a`](https://github.com/a1024053774/project-map-skill/tree/c16779a296f43a91b20da2cabbe70223a7569f9a) | `project-map` |
 | [architecture-flow-map-skill](https://github.com/a1024053774/architecture-flow-map-skill) | [`8b3a0c5`](https://github.com/a1024053774/architecture-flow-map-skill/tree/8b3a0c5df60ee762461b39613614741b2f715f4b) | `architecture-flow-map` |
@@ -268,7 +271,7 @@ repositories (`design-integrity-review` and `project-map`).
 
 | Hook | Events | What it does |
 | --- | --- | --- |
-| [`stop_checks.py`](hooks/stop_checks.py) | `SessionStart`, `Stop` (Claude Code and Codex) | On `SessionStart`, records `HEAD` as the session base in `<git-dir>/agent-session-base/<session_id>`, once, so a resumed session keeps it. On `Stop`, runs `design_integrity.py --base <that commit>` and, in a repository with `.project-map/`, `project_map.py status`. Each new item blocks the stop once: a changed acceptance surface (an acceptance test is frozen during implementation), a structural map problem, or a stale living doc. It does not report the scanner's exception boundaries: questioning every new handler at each stop cost far more than it found, so `design-integrity-review` judges them once, at a completion checkpoint. |
+| [`stop_checks.py`](hooks/stop_checks.py) | `SessionStart`, `Stop` (Claude Code and Codex) | On `SessionStart`, records `HEAD` as the session base in `<git-dir>/agent-session-base/<session_id>`, once, so a resumed session keeps it. On `Stop`, runs `design_integrity.py --base <that commit>` and, in a repository with `.project-map/`, `project_map.py status`. Each new item blocks the stop once: a changed acceptance surface (an acceptance test is frozen during implementation), a structural map problem, or a stale living doc. It does not report the scanner's exception boundaries: questioning every new handler at each stop cost far more than it found, so judging them is left to `design-integrity-review`, once per candidate. |
 | [`spin_signals.py`](hooks/spin_signals.py) | `PostToolUse`, `PostToolUseFailure`, `PostCompact` (Claude Code) | Tells the model, not the user, when the session may be spinning: the same test command failed 3 times in a row with edits in between, tests regressed twice (a test command failed after a test had passed), or the context was compacted twice. Many edits with no test run is normal feature work and does not count. |
 
 Install by linking them from this checkout, then register them:

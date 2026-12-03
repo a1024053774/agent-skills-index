@@ -4,7 +4,7 @@
 
 这是 `a1024053774` 维护的一组可复用 Skill 的目录，另外收录了一个第三方 Skill：GoogleChrome 的 [`modern-web-guidance`](#前端)，因为 `frontend-production` 把浏览器 API 的问题交给它。每个 Skill 都有自己的源仓库和发布历史；本仓库只提供统一的查找和安装入口，不复制 Skill 代码，也不制造同步漂移。运行这些 Skill 检查的两个 [hook](#hook) 也放在这里，因为它们会调用不止一个仓库里的 Skill。
 
-目录共收录 **10 个源仓库中的 13 个 Skill**。上次完整复核：**2026-10-15**。下表中的源码修订在那一天与各仓库远端的 `main` 一致，以下几项除外：`asd-ste100` 于 2026-10-31 加入，其修订与当天远端的 `master` 一致；`reality-evidence-engineering` 于 2026-11-04 更新，`design-integrity-guardrails` 于 2026-11-25 更新，`document-writing-skill` 于 2026-11-08 更新，其修订与更新当天远端的 `main` 一致；`paper-annotation-skill` 于 2026-11-11 加入，其修订与当天远端的 `main` 一致；`modern-web-guidance` 于 2026-11-13 加入，`frontend-production-skill` 于 2026-11-14 更新，其修订与当天远端的 `main` 一致。已归档的副本不算目录条目。
+目录共收录 **10 个源仓库中的 13 个 Skill**。上次完整复核：**2026-10-15**。下表中的源码修订在那一天与各仓库远端的 `main` 一致，以下几项除外：`asd-ste100` 于 2026-10-31 加入，其修订与当天远端的 `master` 一致；`reality-evidence-engineering` 于 2026-11-04 更新，`design-integrity-guardrails` 于 2026-12-03 更新，`document-writing-skill` 于 2026-11-08 更新，其修订与更新当天远端的 `main` 一致；`paper-annotation-skill` 于 2026-11-11 加入，其修订与当天远端的 `main` 一致；`modern-web-guidance` 于 2026-11-13 加入，`frontend-production-skill` 于 2026-11-14 更新，其修订与当天远端的 `main` 一致。已归档的副本不算目录条目。
 
 ## 这些 Skill 怎么配合
 
@@ -40,9 +40,9 @@ flowchart TB
     rv -. "冻结的 glob" .-> stop
     rv -.-> dir
     rv -.-> bar
-    impl -- "完成检查点" --> dir
+    impl -- "构建票收尾，且改动新增<br/>异常处理、回退、兼容路径<br/>或并行接口" --> dir
     dir -- "验收面有改动" --> bar
-    impl -- "长时间或昂贵的运行、<br/>发布之前" --> bar
+    impl -- "长跑或发布之前、验收面改变，<br/>或改过、跳过测试后要报完成" --> bar
     dir -- "结论：先复现再修" --> impl
     bar -- "结论：先复现再修" --> impl
     dir --> ci
@@ -59,7 +59,7 @@ flowchart TB
     end
 ```
 
-审查在干净上下文里、由不同于实现者的模型（优先 GPT）进行，拿到的是任务的目标、非目标和验收条件，不是实现者的理由；继承了理由的审查者往往只会去证实它。审查深度由改动本身决定，不看作者是谁：文档和文案不需要审查，普通代码按下面的路由表走，碰到 `REVIEW.md` 里的敏感路径或验收面时两个审查都跑，再由负责人批准。
+审查在干净的只读上下文里进行，能指定别的模型就用不同于实现者的模型；不指定工具和型号，不要求 Codex。审查者拿到的是任务的目标、非目标和验收条件，不是实现者的理由；继承了理由的审查者往往只会去证实它。审查深度由改动本身决定，不看作者是谁：文档和文案不需要审查，普通代码按下面的路由表走，碰到 `REVIEW.md` 里的敏感路径或验收面时两个审查都跑，再由负责人批准。每个审查什么时候跑，写在使用者全局指令的 Skill 路由表里，Skill 的 description 不复述；要加的几行见 [design-integrity-guardrails 的触发路由](https://github.com/a1024053774/design-integrity-guardrails#触发路由)。
 
 ## 选哪个 Skill
 
@@ -69,8 +69,8 @@ flowchart TB
 | 用户明确要求 grilling | `grilling` | 比较选项，追踪被采纳建议背后的假设，停在由人确认的交接点 |
 | 长期项目需要持久的决策记录和最新文档 | `project-map` | 沿用已有的 map，或在被要求时新建；规划接下来两三张纵向构建工单，每个会话做一张 |
 | 修 bug 或改行为需要可信的回归证据 | `evidence-first-testing` | 保留失败证据，证明同一个信号拒绝坏行为、接受修复；先复现审查结论再修；在小范围内系统搜索顺序契约 |
-| 改动引入结构风险 | `design-integrity-review` | 在干净上下文里按目标、非目标和验收条件审查一次；每条失败都要给出能走到它的输入；验收面的改动转给行为验收复审 |
-| 长时间或昂贵的运行、发布依赖测试、eval 或生成产物，或验收面有改动 | `behavioral-acceptance-review` | 要求独立 oracle、来自所声明边界的证据，以及每条失败都有实际跑过的反例 |
+| 构建票收尾，且改动新增异常处理、回退、兼容路径或并行接口 | `design-integrity-review` | 在干净上下文里按目标、非目标和验收条件审查一次；每条失败都要给出能走到它的输入；验收面的改动转给行为验收复审；修复靠重跑复现脚本确认，复审最多一次、放在最后 |
+| 长时间或昂贵的运行、发布依赖测试、eval 或生成产物；验收面有改动；Agent 产品验收或发布；改过或跳过已有测试后要报完成 | `behavioral-acceptance-review` | 要求独立 oracle、来自所声明边界的证据，以及每条失败都有实际跑过的反例 |
 | 用户要为仓库建立 `REVIEW.md` | `review-md` | 只在用户点名时运行；从代码列出候选，只问代码答不出的问题，批准后再保存 |
 | 读者需要理解一个已有代码库怎么运转 | `architecture-flow-map` | 把当前行为追踪进 `map.json` 和可交互的 HTML 地图；不把设想中的设计画成事实 |
 | 文档或论文需要起草、润色或翻译 | `document-writing` | 跨语言保持含义、限定条件和编码；论文围绕证据支持的最强结果展开 |
@@ -79,9 +79,9 @@ flowchart TB
 | Web 前端需要做到或审到能上线 | `frontend-production` | 从受众、主要操作和真实内容出发；沿用项目的设计 token；只读审查，按 P0–P3 分级并说明证据范围 |
 | HTML、CSS 或客户端 JS 用到浏览器能力（dialog、popover、手风琴、顶层元素或滚动驱动动画、表单、性能、安全 API） | `modern-web-guidance` | 第三方；决定用哪个浏览器 API、不支持时怎么退；方向、文案、动效参数和审查仍归 `frontend-production`，项目已有的组件库优先于原生重写 |
 
-按需使用相关的 Skill，而不是一条必须走完的十三步流水线。`grilling` 敲定人的决策；`reality-first-engineering` 敲定不确定的事实；`project-map` 保存项目的持久状态。`evidence-first-testing` 在实现过程中提供回归证据。到了完成检查点，`design-integrity-review`
-在干净上下文里审查一个冻结的候选版本。长时间或昂贵的运行、发布之前，`behavioral-acceptance-review`
-同样在干净上下文里，针对冻结的候选版本审查这次运行依赖的证据。`review-md`
+按需使用相关的 Skill，而不是一条必须走完的十三步流水线。`grilling` 敲定人的决策；`reality-first-engineering` 敲定不确定的事实；`project-map` 保存项目的持久状态。`evidence-first-testing` 在实现过程中提供回归证据。路由命中时，`design-integrity-review` 和
+`behavioral-acceptance-review` 各自在干净上下文里审查一个冻结的候选版本：前者查结构捷径，
+后者查长跑、发布或完成报告所依赖的证据是否成立。`review-md`
 把它们评判的依据写下来。交接不等于授权开工。
 
 ## 目录
@@ -191,7 +191,7 @@ Skill 的运行时行为。
 | 源仓库 | 复核的 commit | Skill |
 | --- | --- | --- |
 | [reality-evidence-engineering](https://github.com/a1024053774/reality-evidence-engineering) | [`d52db57`](https://github.com/a1024053774/reality-evidence-engineering/tree/d52db5737fa242db8a56ebcc71851d3462157f64) | `reality-first-engineering`、`evidence-first-testing` |
-| [design-integrity-guardrails](https://github.com/a1024053774/design-integrity-guardrails) | [`8d8a1e3`](https://github.com/a1024053774/design-integrity-guardrails/tree/8d8a1e3b1c1ac57247a4993745b8492bd8ba44b1) | `design-integrity-review`、`behavioral-acceptance-review`、`review-md` |
+| [design-integrity-guardrails](https://github.com/a1024053774/design-integrity-guardrails) | [`2108dcd`](https://github.com/a1024053774/design-integrity-guardrails/tree/2108dcd225d5d32e16602bebddae3df2d0baa02a) | `design-integrity-review`、`behavioral-acceptance-review`、`review-md` |
 | [grilling-skill](https://github.com/a1024053774/grilling-skill) | [`f1e01bb`](https://github.com/a1024053774/grilling-skill/tree/f1e01bb6b94deb15769eee552125535c2c80ef42) | `grilling` |
 | [project-map-skill](https://github.com/a1024053774/project-map-skill) | [`c16779a`](https://github.com/a1024053774/project-map-skill/tree/c16779a296f43a91b20da2cabbe70223a7569f9a) | `project-map` |
 | [architecture-flow-map-skill](https://github.com/a1024053774/architecture-flow-map-skill) | [`8b3a0c5`](https://github.com/a1024053774/architecture-flow-map-skill/tree/8b3a0c5df60ee762461b39613614741b2f715f4b) | `architecture-flow-map` |
@@ -220,7 +220,7 @@ Skill 里的脚本只有模型想起来才会运行；hook 每次都会运行。
 
 | Hook | 事件 | 做什么 |
 | --- | --- | --- |
-| [`stop_checks.py`](hooks/stop_checks.py) | `SessionStart`、`Stop`（Claude Code 和 Codex） | `SessionStart` 时把 `HEAD` 作为会话起点记到 `<git-dir>/agent-session-base/<session_id>`，只记一次，恢复会话时保留原起点。`Stop` 时运行 `design_integrity.py --base <该 commit>`；仓库有 `.project-map/` 时再运行 `project_map.py status`。每个新问题阻断一次 Stop：被改动的验收面（实现过程中验收测试是冻结的）、map 的结构问题，或过期的活文档。它不报告 scanner 找到的异常边界：每次 Stop 都逐个追问新增的异常处理，代价远超收获，这类判断交给 `design-integrity-review` 在完成检查点做一次。 |
+| [`stop_checks.py`](hooks/stop_checks.py) | `SessionStart`、`Stop`（Claude Code 和 Codex） | `SessionStart` 时把 `HEAD` 作为会话起点记到 `<git-dir>/agent-session-base/<session_id>`，只记一次，恢复会话时保留原起点。`Stop` 时运行 `design_integrity.py --base <该 commit>`；仓库有 `.project-map/` 时再运行 `project_map.py status`。每个新问题阻断一次 Stop：被改动的验收面（实现过程中验收测试是冻结的）、map 的结构问题，或过期的活文档。它不报告 scanner 找到的异常边界：每次 Stop 都逐个追问新增的异常处理，代价远超收获，这类判断交给 `design-integrity-review`，每个候选做一次。 |
 | [`spin_signals.py`](hooks/spin_signals.py) | `PostToolUse`、`PostToolUseFailure`、`PostCompact`（Claude Code） | 会话可能在原地打转时提醒模型（不显示给用户）：同一个测试命令连续失败 3 次且中间改过代码；测试回退了两次（某个测试命令在之前有测试通过之后又失败）；或上下文被压缩了两次。改了很多次却没跑测试是正常的功能开发，不算打转。 |
 
 从本 checkout 链接安装，再注册：

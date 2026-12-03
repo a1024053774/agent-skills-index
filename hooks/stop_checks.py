@@ -4,7 +4,7 @@
 - design_integrity.py: acceptance surfaces changed since the session started (REVIEW.md
   `## Acceptance surfaces`, or the directory convention). The scanner also lists exception boundaries;
   the hook ignores them. Asking about each new handler at every stop cost far more than it found, so
-  design-integrity-review judges handlers once, at a completion checkpoint.
+  judging handlers is left to design-integrity-review, once per candidate.
 - project_map.py status: structural problems and stale living docs, when the repo has `.project-map/`.
 
 Both harnesses call this script with the same JSON on stdin and read the same `{"decision": "block",
